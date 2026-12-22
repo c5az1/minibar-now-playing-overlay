@@ -77,6 +77,7 @@ private:
     double      ShownPosition() const;
     LayoutSpec  BuildLayout() const;
     RenderState BuildState() const;
+	void        UpdateTooltip();
 
     HINSTANCE inst_ = nullptr;
     HWND      hwnd_ = nullptr;
