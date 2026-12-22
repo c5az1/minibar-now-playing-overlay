@@ -428,8 +428,7 @@ void App::SetHovered(bool hovered) {
             break;
 
         case BarMode::Taskbar:
-            expandTarget_ = hovered ? 1.f : 0.f;  // la pillola si apre sul testo
-            StartAnim();
+            expandTarget_ = 0.f;  // tetap kecil (tidak melebar) saat hover
             break;
 
         default:
