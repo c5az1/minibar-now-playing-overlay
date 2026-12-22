@@ -4,6 +4,7 @@
 #include "window.h"
 
 #include <shellapi.h>
+#include <commctrl.h>
 #include <windowsx.h>
 
 #include <memory>
@@ -101,6 +102,19 @@ void App::Shutdown() {
     DestroyBar();
 }
 
+void App::UpdateTooltip() {
+    if (!tooltip_) return;
+    std::wstring tip = L"Nothing playing";
+    if (hasTrack_) {
+        tip = artist_.empty() ? title_ : (title_ + L"\n" + artist_);
+    }
+    TOOLINFOW ti{sizeof(ti)};
+    ti.hwnd     = hwnd_;
+    ti.uId      = reinterpret_cast<UINT_PTR>(hwnd_);
+    ti.lpszText = const_cast<wchar_t*>(tip.c_str());
+    SendMessageW(tooltip_, TTM_UPDATETIPTEXTW, 0, reinterpret_cast<LPARAM>(&ti));
+}
+
 // ------------------------------------------------------------ ciclo di vita --
 bool App::CreateBar() {
     RefreshTheme();
@@ -146,7 +160,25 @@ bool App::CreateBar() {
         hotkeyRegistered_ =
             RegisterHotKey(hwnd_, kHotkeyId, cfg_.hotkeyMods | MOD_NOREPEAT, cfg_.hotkeyVk) != 0;
 
+    
+	tooltip_ = CreateWindowExW(WS_EX_TOPMOST, TOOLTIPS_CLASSW, nullptr,
+                               WS_POPUP | TTS_NOPREFIX | TTS_ALWAYSTIP,
+                               CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT,
+                               hwnd_, nullptr, inst_, nullptr);
+    if (tooltip_) {
+        SendMessageW(tooltip_, TTM_SETMAXTIPWIDTH, 0, 320);
+        TOOLINFOW ti{sizeof(ti)};
+        ti.uFlags   = TTF_IDISHWND | TTF_SUBCLASS;
+        ti.hwnd     = hwnd_;
+        ti.uId      = reinterpret_cast<UINT_PTR>(hwnd_);
+        ti.lpszText = const_cast<wchar_t*>(L"Nothing playing");
+        SendMessageW(tooltip_, TTM_ADDTOOLW, 0, reinterpret_cast<LPARAM>(&ti));
+        UpdateTooltip();
+    }
+
     if (barVisible_) win::ShowNoActivate(hwnd_);
+	
+	if (barVisible_) win::ShowNoActivate(hwnd_);
 
     SyncTimers();
     Redraw();
@@ -174,6 +206,11 @@ void App::DestroyBar() {
 
     win::RemoveTrayIcon(hwnd_);
     renderer_.Shutdown();
+
+    if (tooltip_) {
+        DestroyWindow(tooltip_);
+        tooltip_ = nullptr;
+    }
 
     HWND doomed = hwnd_;
     DestroyWindow(doomed);
@@ -723,6 +760,7 @@ LRESULT App::Handle(UINT msg, WPARAM wParam, LPARAM lParam) {
                 thumbTitle_.clear();
                 SwapThumbnail({});
                 SyncMarquee();
+				UpdateTooltip();
                 Redraw();
                 return 0;
             }
@@ -751,6 +789,7 @@ LRESULT App::Handle(UINT msg, WPARAM wParam, LPARAM lParam) {
                 SwapThumbnail({});
             }
             if (titleChanged) SyncMarquee();  // titolo nuovo: la corsa riparte da capo
+			UpdateTooltip();
             Redraw();
             return 0;
         }

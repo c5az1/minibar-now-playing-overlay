@@ -80,6 +80,7 @@ private:
 
     HINSTANCE inst_ = nullptr;
     HWND      hwnd_ = nullptr;
+	HWND      tooltip_ = nullptr;
     HICON     icon_ = nullptr;
     UINT      dpi_  = 96;
 
