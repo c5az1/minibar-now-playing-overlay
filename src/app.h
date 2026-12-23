@@ -24,6 +24,7 @@ private:
 
     bool CreateBar();
     void DestroyBar();
+	void UpdateTooltip();
     void ApplyMode(BarMode mode);
     void ApplyOverlayLayout(OverlayLayout layout);
     void ApplyDockEdge(DockEdge edge);
