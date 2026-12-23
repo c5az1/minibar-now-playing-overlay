@@ -160,11 +160,18 @@ bool App::CreateBar() {
         hotkeyRegistered_ =
             RegisterHotKey(hwnd_, kHotkeyId, cfg_.hotkeyMods | MOD_NOREPEAT, cfg_.hotkeyVk) != 0;
 
-    
-	tooltip_ = CreateWindowExW(WS_EX_TOPMOST, TOOLTIPS_CLASSW, nullptr,
-                               WS_POPUP | TTS_NOPREFIX | TTS_ALWAYSTIP,
-                               CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT,
-                               hwnd_, nullptr, inst_, nullptr);
+	
+
+    if (cfg_.mode == BarMode::Taskbar) {
+        INITCOMMONCONTROLSEX icc{sizeof(icc), ICC_BAR_CLASSES};
+        InitCommonControlsEx(&icc);
+
+        tooltip_ = CreateWindowExW(WS_EX_TOPMOST, TOOLTIPS_CLASSW, nullptr,
+                                   WS_POPUP | TTS_NOPREFIX | TTS_ALWAYSTIP,
+                                   CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT,
+                                   hwnd_, nullptr, inst_, nullptr);
+    }
+
     if (tooltip_) {
         SendMessageW(tooltip_, TTM_SETMAXTIPWIDTH, 0, 320);
         TOOLINFOW ti{sizeof(ti)};
@@ -177,8 +184,8 @@ bool App::CreateBar() {
     }
 
     if (barVisible_) win::ShowNoActivate(hwnd_);
+
 	
-	if (barVisible_) win::ShowNoActivate(hwnd_);
 
     SyncTimers();
     Redraw();
